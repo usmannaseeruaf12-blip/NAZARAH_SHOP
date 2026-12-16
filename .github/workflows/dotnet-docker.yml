@@ -20,10 +20,10 @@ jobs:
           dotnet-version: "10.0.x"
 
       - name: Restore dependencies
-        run: dotnet restore
+        run: dotnet restore NAZARAH_SHOP/NAZARAH_SHOP.csproj
 
       - name: Build project
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build NAZARAH_SHOP/NAZARAH_SHOP.csproj --configuration Release --no-restore
 
       - name: Build Docker image
-        run: docker build -t nazarah-translogix:ci .
+        run: docker build -t nazarah-translogix:ci ./NAZARAH_SHOP
