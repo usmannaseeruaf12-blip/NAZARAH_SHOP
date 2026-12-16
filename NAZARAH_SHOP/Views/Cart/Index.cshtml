@@ -1,0 +1,104 @@
+@model CartSummaryViewModel
+@{
+    ViewData["Title"] = "Your Shopping Cart";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="badge badge-gold mb-1">NAZARA BAG</span>
+        <h1 class="fw-bold text-light mb-0">Shopping Cart</h1>
+    </div>
+    <a asp-controller="Home" asp-action="Menu" class="btn btn-outline-gold btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Add More Items
+    </a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="nzr-glass p-5 text-center">
+        <i class="bi bi-bag-x text-gold display-3 mb-3 d-block"></i>
+        <h3 class="text-light">Your cart is currently empty</h3>
+        <p class="text-muted-cream mb-4">Explore our specialty coffees, butter croissants, and signature kitchen platters.</p>
+        <a asp-controller="Home" asp-action="Menu" class="btn btn-gold btn-lg px-4">Browse Menu</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="nzr-glass p-3 p-md-4">
+                @foreach (var item in Model.Items)
+                {
+                    var lineTotal = (item.Product?.Price ?? 0m) * item.Quantity;
+                    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 py-3 border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="@(string.IsNullOrWhiteSpace(item.Product?.ImageUrl) ? "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80" : item.Product!.ImageUrl)"
+                                 alt="@item.Product?.Name" class="rounded-3 object-fit-cover" style="width: 76px; height: 76px;" />
+                            <div>
+                                <h6 class="fw-bold text-light mb-1">@item.Product?.Name</h6>
+                                <div class="small text-muted-cream">@item.Product?.Category · @item.Product?.ServingSize</div>
+                                <div class="small text-gold fw-semibold mt-1">@((item.Product?.Price ?? 0m).ToPkr()) each</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 justify-content-between justify-content-sm-end">
+                            <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-flex align-items-center gap-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                <button type="submit" name="quantity" value="@(item.Quantity - 1)"
+                                        class="btn btn-outline-gold btn-sm px-2">
+                                    -
+                                </button>
+                                <span class="px-2 fw-bold text-light">@item.Quantity</span>
+                                <button type="submit" name="quantity" value="@(item.Quantity + 1)"
+                                        class="btn btn-outline-gold btn-sm px-2">
+                                    +
+                                </button>
+                            </form>
+
+                            <div class="fw-bold text-gold ms-2" style="min-width: 95px; text-align: right;">
+                                @lineTotal.ToPkr()
+                            </div>
+
+                            <form asp-controller="Cart" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="cartItemId" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove item">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="nzr-glass p-4">
+                <h5 class="fw-bold text-gold mb-3">Order Summary</h5>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted-cream">Items (@Model.TotalQuantity)</span>
+                    <span class="text-light">@Model.Subtotal.ToPkr()</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="text-muted-cream">Delivery Fee</span>
+                    <span class="text-light">@(Model.DeliveryFee == 0m ? "FREE" : Model.DeliveryFee.ToPkr())</span>
+                </div>
+                @if (Model.Subtotal < Constants.FreeDeliveryThreshold)
+                {
+                    <div class="small text-gold mb-3">
+                        <i class="bi bi-info-circle me-1"></i>Free delivery on orders @Constants.FreeDeliveryThreshold.ToPkr() and above!
+                    </div>
+                }
+                <hr class="border-secondary border-opacity-25" />
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                    <span class="text-light">Grand Total</span>
+                    <span class="text-gold">@Model.GrandTotal.ToPkr()</span>
+                </div>
+                <a asp-controller="Cart" asp-action="Checkout" class="btn btn-gold btn-lg w-100">
+                    Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+}

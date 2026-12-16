@@ -1,0 +1,76 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+    var statuses = ViewBag.OrderStatuses as string[] ?? Constants.OrderStatuses;
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="fw-bold text-light mb-0">Customer Orders</h1>
+    <div class="d-flex flex-wrap gap-1">
+        <a asp-controller="Admin" asp-action="Orders" asp-route-status="All"
+           class="btn btn-sm @(selectedStatus == "All" ? "btn-gold" : "btn-outline-gold")">All</a>
+        @foreach (var s in statuses)
+        {
+            <a asp-controller="Admin" asp-action="Orders" asp-route-status="@s"
+               class="btn btn-sm @(selectedStatus == s ? "btn-gold" : "btn-outline-gold")">@s</a>
+        }
+    </div>
+</div>
+
+<div class="nzr-glass p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table nzr-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Payment / TID</th>
+                    <th>Total</th>
+                    <th>Live Status</th>
+                    <th class="text-end">Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-gold">@o.OrderNumber</td>
+                        <td>
+                            <div class="fw-semibold text-light">@o.CustomerName</div>
+                            <div class="small text-muted-cream">@o.Phone</div>
+                        </td>
+                        <td>
+                            <div class="small text-light">@o.PaymentMethod</div>
+                            @if (!string.IsNullOrWhiteSpace(o.TransactionReference))
+                            {
+                                <div class="small text-gold">TID: @o.TransactionReference</div>
+                            }
+                        </td>
+                        <td class="fw-bold text-gold">@o.TotalAmount.ToPkr()</td>
+                        <td>
+                            <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post" class="d-flex gap-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@o.Id" />
+                                <select name="newStatus" class="form-select form-select-sm nzr-select" style="width:155px;">
+                                    @foreach (var s in statuses)
+                                    {
+                                        <option value="@s" selected="@(o.OrderStatus == s)">@s</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-gold">Update</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@o.Id" class="btn btn-sm btn-outline-gold">
+                                Details
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

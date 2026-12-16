@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="nzr-glass p-5 text-center my-4">
+    <i class="bi bi-exclamation-triangle text-gold display-3 mb-3 d-block"></i>
+    <h1 class="fw-bold text-light">Something Went Wrong</h1>
+    <p class="text-muted-cream">We encountered an unexpected issue while processing your request at Nazara Cafe.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted-cream">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-gold mt-2">Return Home</a>
+</div>

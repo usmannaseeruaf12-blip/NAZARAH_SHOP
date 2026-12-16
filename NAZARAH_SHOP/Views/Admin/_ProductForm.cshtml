@@ -1,0 +1,59 @@
+@model Product
+@{
+    var categories = ViewBag.Categories as string[] ?? Constants.Categories;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label small text-gold">Item Name</label>
+        <input asp-for="Name" class="form-control nzr-input" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Category" class="form-label small text-gold">Category</label>
+        <select asp-for="Category" class="form-select nzr-select">
+            @foreach (var cat in categories)
+            {
+                <option value="@cat">@cat</option>
+            }
+        </select>
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label small text-gold">Price (PKR)</label>
+        <input asp-for="Price" type="number" step="1" class="form-control nzr-input" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Stock" class="form-label small text-gold">Stock Quantity</label>
+        <input asp-for="Stock" type="number" class="form-control nzr-input" />
+        <span asp-validation-for="Stock" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ServingSize" class="form-label small text-gold">Serving Size</label>
+        <input asp-for="ServingSize" class="form-control nzr-input" placeholder="e.g., Regular (250ml)" />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="ImageUrl" class="form-label small text-gold">Image URL</label>
+        <input asp-for="ImageUrl" class="form-control nzr-input" placeholder="https://..." />
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label small text-gold">Description</label>
+        <textarea asp-for="Description" rows="3" class="form-control nzr-input"></textarea>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsFeatured" class="form-check-input" />
+            <label asp-for="IsFeatured" class="form-check-label text-light">Feature on Home Page</label>
+        </div>
+    </div>
+</div>

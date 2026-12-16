@@ -1,0 +1,78 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Confirmed";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="nzr-glass p-4 p-md-5 mb-4 text-center" style="border-color: rgba(212, 175, 55, 0.7);">
+            <div class="mb-3">
+                <i class="bi bi-patch-check-fill text-gold display-2"></i>
+            </div>
+            <span class="badge badge-gold px-3 py-2 mb-2">ORDER RECEIVED</span>
+            <h1 class="fw-bold text-light mb-2">Thank You, @Model.CustomerName!</h1>
+            <p class="text-muted-cream mb-3">
+                Order <strong class="text-gold">#@Model.OrderNumber</strong> is confirmed and being reviewed by Nazara Cafe.
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                <a asp-controller="Home" asp-action="TrackOrder" asp-route-orderNumber="@Model.OrderNumber"
+                   class="btn btn-gold btn-lg px-4">
+                    <i class="bi bi-broadcast me-2"></i>Track Order Live
+                </a>
+                <a asp-controller="Cart" asp-action="MyOrders" class="btn btn-outline-gold btn-lg px-4">
+                    View My Orders
+                </a>
+            </div>
+        </div>
+
+        <div class="nzr-glass p-4">
+            <h5 class="fw-bold text-gold mb-3">Receipt Summary — #@Model.OrderNumber</h5>
+            <div class="row small mb-3">
+                <div class="col-sm-6">
+                    <div class="text-muted-cream">Payment Method</div>
+                    <div class="fw-semibold text-light">
+                        @Model.PaymentMethod
+                        @if (!string.IsNullOrWhiteSpace(Model.TransactionReference))
+                        {
+                            <span class="text-gold">(@Model.TransactionReference)</span>
+                        }
+                    </div>
+                </div>
+                <div class="col-sm-6 text-sm-end mt-2 mt-sm-0">
+                    <div class="text-muted-cream">Delivery Address</div>
+                    <div class="fw-semibold text-light">@Model.DeliveryAddress</div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table nzr-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.UnitPrice.ToPkr()</td>
+                                <td class="text-end">@((item.UnitPrice * item.Quantity).ToPkr())</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between fw-bold fs-5 border-top border-secondary border-opacity-25 pt-3 mt-2">
+                <span>Total Paid / Payable</span>
+                <span class="text-gold">@Model.TotalAmount.ToPkr()</span>
+            </div>
+        </div>
+    </div>
+</div>

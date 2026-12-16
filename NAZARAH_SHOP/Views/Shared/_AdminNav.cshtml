@@ -1,0 +1,26 @@
+@{
+    var activeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<div class="nzr-glass p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Admin" asp-action="Dashboard"
+           class="btn btn-sm @(activeAction == "Dashboard" ? "btn-gold" : "btn-outline-gold")">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a>
+        <a asp-controller="Admin" asp-action="Products"
+           class="btn btn-sm @(activeAction is "Products" or "CreateProduct" or "EditProduct" ? "btn-gold" : "btn-outline-gold")">
+            <i class="bi bi-cup-straw me-1"></i>Menu Items
+        </a>
+        <a asp-controller="Admin" asp-action="Orders"
+           class="btn btn-sm @(activeAction is "Orders" or "OrderDetails" ? "btn-gold" : "btn-outline-gold")">
+            <i class="bi bi-receipt me-1"></i>Orders
+        </a>
+        <a asp-controller="Admin" asp-action="Users"
+           class="btn btn-sm @(activeAction == "Users" ? "btn-gold" : "btn-outline-gold")">
+            <i class="bi bi-people me-1"></i>Users
+        </a>
+    </div>
+    <span class="badge badge-gold px-3 py-2">
+        <i class="bi bi-shield-check me-1"></i>Admin Console
+    </span>
+</div>

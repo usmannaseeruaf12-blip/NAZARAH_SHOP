@@ -1,0 +1,139 @@
+﻿@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Luxury Cafe & Artisan Kitchen";
+}
+
+<section class="nzr-hero mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge badge-gold mb-3 px-3 py-2">
+                <i class="bi bi-sparkles me-1"></i>ROASTED FRESH · CRAFTED DAILY
+            </span>
+            <h1 class="display-4 fw-bold text-light mb-3">
+                Welcome to <span class="text-gold">NAZARA CAFE</span>
+            </h1>
+            <p class="lead text-muted-cream mb-4">
+                Experience velvety specialty coffee, flaky butter pastries, gourmet burgers, and decadent desserts delivered warm or tracked live from our counter to your table.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Home" asp-action="Menu" class="btn btn-gold btn-lg px-4">
+                    <i class="bi bi-cup-hot me-2"></i>Explore Full Menu
+                </a>
+                <a asp-controller="Home" asp-action="TrackOrder" class="btn btn-outline-gold btn-lg px-4">
+                    <i class="bi bi-geo-alt me-2"></i>Track an Order
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="nzr-glass p-4">
+                <h5 class="fw-bold text-gold mb-2">
+                    <i class="bi bi-broadcast me-2"></i>Quick Live Order Track
+                </h5>
+                <p class="small text-muted-cream mb-3">
+                    Enter your order code (e.g., <strong class="text-light">NZR-2026-1001</strong>) to check live kitchen & delivery progress.
+                </p>
+                <form asp-controller="Home" asp-action="TrackOrder" method="get" class="d-flex gap-2">
+                    <input type="text" name="orderNumber" class="form-control nzr-input text-uppercase"
+                           placeholder="NZR-2026-XXXX" required />
+                    <button type="submit" class="btn btn-gold px-3 text-nowrap">
+                        Track <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="nzr-glass p-3 p-md-4">
+        <form asp-controller="Home" asp-action="Index" method="get" class="row g-3 align-items-center">
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Home" asp-action="Index"
+                       class="btn btn-sm @(string.IsNullOrWhiteSpace(Model.SelectedCategory) || Model.SelectedCategory == "All" ? "btn-gold" : "btn-outline-gold")">
+                        All Items
+                    </a>
+                    @foreach (var cat in Model.Categories)
+                    {
+                        <a asp-controller="Home" asp-action="Index" asp-route-category="@cat"
+                           class="btn btn-sm @(string.Equals(Model.SelectedCategory, cat, StringComparison.OrdinalIgnoreCase) ? "btn-gold" : "btn-outline-gold")">
+                            @cat
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                           class="form-control nzr-input" placeholder="Search espresso, croissant, burger..." />
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedCategory))
+                    {
+                        <input type="hidden" name="category" value="@Model.SelectedCategory" />
+                    }
+                    <button type="submit" class="btn btn-gold">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="text-gold small fw-bold text-uppercase">House Favorites</span>
+            <h2 class="fw-bold text-light mb-0">Featured Signatures</h2>
+        </div>
+        <a asp-controller="Home" asp-action="Menu" class="btn btn-outline-gold btn-sm">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model.FeaturedProducts)
+        {
+            <div class="col-md-6 col-lg-4">
+                <partial name="_ProductCard" model="item" />
+            </div>
+        }
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="text-gold small fw-bold text-uppercase">Curated Selection</span>
+            <h2 class="fw-bold text-light mb-0">
+                @(string.IsNullOrWhiteSpace(Model.SelectedCategory) || Model.SelectedCategory == "All"
+                    ? "From the Cafe Counter"
+                    : Model.SelectedCategory)
+            </h2>
+        </div>
+        <a asp-controller="Home" asp-action="Menu" class="text-gold small fw-semibold">
+            Browse Complete Menu <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+
+    @if (Model.MenuPreview.Count == 0)
+    {
+        <div class="nzr-glass p-5 text-center">
+            <i class="bi bi-cup text-gold fs-1 mb-2 d-block"></i>
+            <h5 class="text-light">No matching items found</h5>
+            <p class="text-muted-cream small mb-3">Try clearing your search or selecting another category.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-gold btn-sm">Reset Filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.MenuPreview)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <partial name="_ProductCard" model="item" />
+                </div>
+            }
+        </div>
+    }
+</section>

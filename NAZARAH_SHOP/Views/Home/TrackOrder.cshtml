@@ -1,0 +1,194 @@
+@model TrackOrderViewModel
+@{
+    ViewData["Title"] = "Live Order Tracker";
+    string[] stepIcons = ["bi-hourglass-split", "bi-check2-circle", "bi-cup-hot", "bi-bicycle", "bi-box2-heart"];
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="nzr-glass p-4 p-md-5 mb-4">
+            <div class="text-center mb-4">
+                <span class="badge badge-gold px-3 py-2 mb-2">
+                    <i class="bi bi-broadcast me-1"></i>REAL-TIME CAFE STATUS
+                </span>
+                <h1 class="fw-bold text-light mb-1">Track Your <span class="text-gold">Nazara Cafe</span> Order</h1>
+                <p class="text-muted-cream small mb-0">
+                    Enter your Order Number (e.g., <strong>NZR-2026-1001</strong>) for live progress updates.
+                </p>
+            </div>
+
+            <form asp-controller="Home" asp-action="TrackOrder" method="get" class="row g-2 justify-content-center">
+                <div class="col-sm-8 col-md-6">
+                    <input type="text" name="orderNumber" value="@Model.OrderNumber"
+                           class="form-control form-control-lg nzr-input text-uppercase fw-bold"
+                           placeholder="NZR-2026-XXXX" required />
+                </div>
+                <div class="col-sm-4 col-md-3">
+                    <button type="submit" class="btn btn-gold btn-lg w-100">
+                        <i class="bi bi-search me-1"></i>Track
+                    </button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger mt-4 mb-0 text-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.ErrorMessage
+                </div>
+            }
+        </div>
+
+        @if (Model.Order != null)
+        {
+            var isCancelled = string.Equals(Model.Order.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase);
+
+            <div class="nzr-glass p-4 p-md-5" id="liveTrackerCard" data-order-number="@Model.Order.OrderNumber">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="small text-muted-cream d-block">Order Reference</span>
+                        <h3 class="fw-bold text-gold mb-0">@Model.Order.OrderNumber</h3>
+                    </div>
+                    <div class="text-md-end">
+                        <span class="small text-muted-cream d-block">Current Status</span>
+                        <span id="liveStatusBadge"
+                              class="badge fs-6 px-3 py-2 @(isCancelled ? "bg-danger text-white" : "badge-gold")">
+                            @Model.Order.OrderStatus
+                        </span>
+                    </div>
+                </div>
+
+                @if (isCancelled)
+                {
+                    <div class="alert alert-danger mt-4 d-flex align-items-center gap-3">
+                        <i class="bi bi-x-octagon-fill fs-3"></i>
+                        <div>
+                            <div class="fw-bold">Order Cancelled</div>
+                            <div id="liveStageMessage" class="small">@Model.StageMessage</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="nzr-timeline" id="liveTimeline">
+                        @for (int i = 0; i < Constants.ActiveFlowStatuses.Length; i++)
+                        {
+                            var label = Constants.ActiveFlowStatuses[i];
+                            var stepClass = i < Model.CurrentStepIndex ? "completed" : (i == Model.CurrentStepIndex ? "active" : "");
+                            <div class="nzr-step @stepClass" data-step-index="@i">
+                                <div class="nzr-step-circle">
+                                    <i class="bi @stepIcons[i]"></i>
+                                </div>
+                                <div class="nzr-step-label">@label</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="nzr-glass p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong class="text-gold d-block small">Live Kitchen & Delivery Update</strong>
+                            <span id="liveStageMessage" class="text-light">@Model.StageMessage</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge badge-gold px-3 py-2" id="liveEstimatedWindow">@Model.EstimatedWindow</span>
+                            <div class="small text-muted-cream mt-1" id="liveUpdatedAt">
+                                Updated: @Model.Order.StatusUpdatedAt.ToLocalTime().ToString("hh:mm tt · dd MMM")
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row g-4 mt-1">
+                    <div class="col-md-5">
+                        <div class="nzr-glass p-3 h-100">
+                            <h6 class="text-gold fw-bold mb-3"><i class="bi bi-info-circle me-1"></i>Delivery & Payment</h6>
+                            <p class="small mb-2"><strong class="text-muted-cream">Recipient:</strong> @Model.Order.CustomerName</p>
+                            <p class="small mb-2"><strong class="text-muted-cream">Phone:</strong> @Model.Order.Phone</p>
+                            <p class="small mb-2"><strong class="text-muted-cream">Address:</strong> @Model.Order.DeliveryAddress</p>
+                            <p class="small mb-2"><strong class="text-muted-cream">Payment:</strong> @Model.Order.PaymentMethod</p>
+                            @if (!string.IsNullOrWhiteSpace(Model.Order.TransactionReference))
+                            {
+                                <p class="small mb-0"><strong class="text-muted-cream">Ref / TID:</strong> <span class="text-gold">@Model.Order.TransactionReference</span></p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div class="nzr-glass p-3 h-100">
+                            <h6 class="text-gold fw-bold mb-3"><i class="bi bi-receipt me-1"></i>Itemized Order Summary</h6>
+                            <div class="table-responsive">
+                                <table class="table nzr-table table-sm align-middle mb-2">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th class="text-center">Qty</th>
+                                            <th class="text-end">Price</th>
+                                            <th class="text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Order.OrderItems)
+                                        {
+                                            <tr>
+                                                <td>@item.ProductName</td>
+                                                <td class="text-center">@item.Quantity</td>
+                                                <td class="text-end">@item.UnitPrice.ToPkr()</td>
+                                                <td class="text-end">@((item.UnitPrice * item.Quantity).ToPkr())</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between border-top border-secondary border-opacity-25 pt-2 fw-bold">
+                                <span class="text-light">Total Payable</span>
+                                <span class="text-gold fs-5">@Model.Order.TotalAmount.ToPkr()</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.Order != null)
+    {
+        <script>
+            (function () {
+                const orderNumber = "@Model.Order.OrderNumber";
+                setInterval(async function () {
+                    try {
+                        const resp = await fetch(`/Home/GetOrderStatusJson?orderNumber=${encodeURIComponent(orderNumber)}`, { cache: "no-store" });
+                        if (!resp.ok) return;
+                        const data = await resp.json();
+                        if (!data.found) return;
+
+                        const badge = document.getElementById("liveStatusBadge");
+                        if (badge) badge.textContent = data.orderStatus;
+
+                        const msg = document.getElementById("liveStageMessage");
+                        if (msg) msg.textContent = data.stageMessage;
+
+                        const est = document.getElementById("liveEstimatedWindow");
+                        if (est) est.textContent = data.estimatedWindow;
+
+                        const upd = document.getElementById("liveUpdatedAt");
+                        if (upd) upd.textContent = `Updated: ${data.statusUpdatedAt}`;
+
+                        document.querySelectorAll("#liveTimeline .nzr-step").forEach(step => {
+                            const idx = parseInt(step.getAttribute("data-step-index") || "0", 10);
+                            step.classList.remove("completed", "active");
+                            if (idx < data.stepIndex) {
+                                step.classList.add("completed");
+                            } else if (idx === data.stepIndex) {
+                                step.classList.add("active");
+                            }
+                        });
+                    } catch (e) {
+                        console.error("Polling error:", e);
+                    }
+                }, 10000);
+            })();
+        </script>
+    }
+}

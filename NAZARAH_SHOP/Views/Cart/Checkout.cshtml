@@ -1,0 +1,128 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="fw-bold text-light mb-4">Checkout &amp; Payment</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="nzr-glass p-4 p-md-5">
+            <form asp-controller="Cart" asp-action="Checkout" method="post" id="checkoutForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+                <h5 class="fw-bold text-gold mb-3"><i class="bi bi-truck me-2"></i>Delivery Information</h5>
+
+                <div class="mb-3">
+                    <label asp-for="CustomerName" class="form-label small text-gold">Full Name</label>
+                    <input asp-for="CustomerName" class="form-control nzr-input" />
+                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label small text-gold">Phone Number</label>
+                    <input asp-for="Phone" class="form-control nzr-input" placeholder="+92 300 0000000" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="DeliveryAddress" class="form-label small text-gold">Delivery Address</label>
+                    <textarea asp-for="DeliveryAddress" rows="3" class="form-control nzr-input"
+                              placeholder="Street, house/apartment number, area"></textarea>
+                    <span asp-validation-for="DeliveryAddress" class="text-danger small"></span>
+                </div>
+
+                <h5 class="fw-bold text-gold mb-3"><i class="bi bi-wallet2 me-2"></i>Select Payment Method</h5>
+
+                <div class="row g-2 mb-3">
+                    @foreach (var method in Constants.PaymentMethods)
+                    {
+                        var id = "pm_" + method.Replace(" ", "_");
+                        <div class="col-sm-6">
+                            <label for="@id" class="nzr-glass p-3 d-flex align-items-center gap-2 h-100" style="cursor:pointer;">
+                                <input type="radio" id="@id" name="PaymentMethod" value="@method"
+                                       class="form-check-input payment-radio"
+                                       checked="@(Model.PaymentMethod == method)" />
+                                <span class="fw-semibold text-light">@method</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <div id="digitalWalletBox" class="nzr-glass p-3 mb-4" style="display:none; border-color: rgba(212, 175, 55, 0.55);">
+                    <div class="small text-gold fw-bold mb-1">
+                        <i class="bi bi-phone-vibrate me-1"></i>Digital Wallet Transfer Instructions
+                    </div>
+                    <p id="walletInstructions" class="small text-muted-cream mb-3">
+                        Send the total payable amount to Nazara Cafe merchant account and enter your Transaction ID (TID) below.
+                    </p>
+                    <label asp-for="TransactionReference" class="form-label small text-gold">Transaction ID / Reference (TID)</label>
+                    <input asp-for="TransactionReference" class="form-control nzr-input" placeholder="e.g., TID-948271650" />
+                    <span asp-validation-for="TransactionReference" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-gold btn-lg w-100">
+                    <i class="bi bi-check2-circle me-2"></i>Place Order (@Model.GrandTotal.ToPkr())
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="nzr-glass p-4">
+            <h5 class="fw-bold text-gold mb-3">Order Bag (@Model.CartItems.Sum(i => i.Quantity) items)</h5>
+            @foreach (var item in Model.CartItems)
+            {
+                <div class="d-flex justify-content-between small py-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="fw-semibold text-light">@item.Quantity&times; @item.Product?.Name</span>
+                        <span class="d-block text-muted-cream">@item.Product?.ServingSize</span>
+                    </div>
+                    <span class="text-gold">@(((item.Product?.Price ?? 0m) * item.Quantity).ToPkr())</span>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between small mt-3 mb-1">
+                <span class="text-muted-cream">Subtotal</span>
+                <span>@Model.Subtotal.ToPkr()</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-3">
+                <span class="text-muted-cream">Delivery Fee</span>
+                <span>@(Model.DeliveryFee == 0m ? "FREE" : Model.DeliveryFee.ToPkr())</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold fs-5 border-top border-secondary border-opacity-25 pt-3">
+                <span>Total Payable</span>
+                <span class="text-gold">@Model.GrandTotal.ToPkr()</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const radios = document.querySelectorAll(".payment-radio");
+            const box = document.getElementById("digitalWalletBox");
+            const instr = document.getElementById("walletInstructions");
+
+            function updateWalletUI() {
+                const selected = document.querySelector(".payment-radio:checked")?.value || "Cash on Delivery";
+                const isDigital = ["JazzCash", "EasyPaisa", "Raast"].includes(selected);
+                box.style.display = isDigital ? "block" : "none";
+
+                if (selected === "JazzCash") {
+                    instr.textContent = "JazzCash Merchant Title: NAZARA CAFE · Account: 0300-8459201. Enter your 11-digit JazzCash TID after transfer.";
+                } else if (selected === "EasyPaisa") {
+                    instr.textContent = "EasyPaisa Account Title: NAZARA CAFE · Account: 0345-8459201. Enter your EasyPaisa transaction reference below.";
+                } else if (selected === "Raast") {
+                    instr.textContent = "Raast Instant Transfer IBAN: PK36MEZN0001234567890123 · Title: NAZARA CAFE. Paste your Raast reference below.";
+                }
+            }
+
+            radios.forEach(r => r.addEventListener("change", updateWalletUI));
+            updateWalletUI();
+        })();
+    </script>
+}

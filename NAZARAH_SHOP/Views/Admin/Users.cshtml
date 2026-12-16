@@ -1,0 +1,47 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<partial name="_AdminNav" />
+
+<h1 class="fw-bold text-light mb-4">Registered Users</h1>
+
+<div class="nzr-glass p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table nzr-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th class="text-end">Role Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-light">@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td>@u.Phone</td>
+                        <td>
+                            <span class="badge @(u.Role == Constants.RoleAdmin ? "bg-warning text-dark" : "badge-gold")">
+                                @u.Role
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <form asp-controller="Admin" asp-action="ToggleUserRole" asp-route-id="@u.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-gold">
+                                    Switch to @(u.Role == Constants.RoleAdmin ? "Customer" : "Admin")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

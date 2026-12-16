@@ -1,0 +1,75 @@
+@model MenuViewModel
+@{
+    ViewData["Title"] = "Full Menu";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="badge badge-gold mb-2">NAZARA CAFE MENU</span>
+        <h1 class="fw-bold text-light mb-0">Artisan Drinks, Pastries & Kitchen</h1>
+    </div>
+    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-gold">
+        <i class="bi bi-bag me-1"></i>View Cart
+    </a>
+</div>
+
+<div class="nzr-glass p-3 p-md-4 mb-4">
+    <form asp-controller="Home" asp-action="Menu" method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small text-gold fw-semibold">Category</label>
+            <select name="category" class="form-select nzr-select">
+                <option value="All" selected="@(Model.SelectedCategory == "All")">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat" selected="@(Model.SelectedCategory == cat)">@cat</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label small text-gold fw-semibold">Search Menu</label>
+            <input type="text" name="searchTerm" value="@Model.SearchTerm"
+                   class="form-control nzr-input" placeholder="Search by name or flavor..." />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label small text-gold fw-semibold">Sort By</label>
+            <select name="sortBy" class="form-select nzr-select">
+                <option value="featured" selected="@(Model.SortBy == "featured")">Featured</option>
+                <option value="price_asc" selected="@(Model.SortBy == "price_asc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(Model.SortBy == "price_desc")">Price: High to Low</option>
+                <option value="name_asc" selected="@(Model.SortBy == "name_asc")">Name (A–Z)</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-gold flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Apply
+            </button>
+            <a asp-controller="Home" asp-action="Menu" class="btn btn-outline-gold" title="Reset">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <div class="nzr-glass p-5 text-center">
+        <i class="bi bi-search text-gold fs-1 mb-2 d-block"></i>
+        <h4 class="text-light">No items match your criteria</h4>
+        <p class="text-muted-cream">Try another keyword or reset your filters to view all Nazara Cafe specialties.</p>
+        <a asp-controller="Home" asp-action="Menu" class="btn btn-gold">Show All Menu Items</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var product in Model.Products)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+}

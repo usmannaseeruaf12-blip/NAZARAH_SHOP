@@ -1,0 +1,56 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="badge badge-gold mb-1">ORDER HISTORY</span>
+        <h1 class="fw-bold text-light mb-0">My Nazara Cafe Orders</h1>
+    </div>
+    <a asp-controller="Home" asp-action="Menu" class="btn btn-gold btn-sm">Order Again</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="nzr-glass p-5 text-center">
+        <i class="bi bi-receipt text-gold display-3 mb-3 d-block"></i>
+        <h4 class="text-light">No orders placed yet</h4>
+        <p class="text-muted-cream mb-4">Start your first order from our menu and track it live here.</p>
+        <a asp-controller="Home" asp-action="Menu" class="btn btn-gold">Explore Menu</a>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var order in Model)
+        {
+            <div class="nzr-glass p-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-3">
+                        <div class="small text-muted-cream">Order Code</div>
+                        <div class="fw-bold text-gold fs-5">@order.OrderNumber</div>
+                        <div class="small text-muted-cream">@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy · hh:mm tt")</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small text-muted-cream">Items (@order.OrderItems.Sum(i => i.Quantity))</div>
+                        <div class="small text-light">
+                            @string.Join(", ", order.OrderItems.Select(i => $"{i.Quantity}x {i.ProductName}"))
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="badge badge-gold px-3 py-2">@order.OrderStatus</span>
+                        <div class="small text-muted-cream mt-1">@order.PaymentMethod</div>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <div class="fw-bold text-gold fs-5 mb-2">@order.TotalAmount.ToPkr()</div>
+                        <a asp-controller="Home" asp-action="TrackOrder" asp-route-orderNumber="@order.OrderNumber"
+                           class="btn btn-gold btn-sm px-3">
+                            <i class="bi bi-broadcast me-1"></i>Track Live
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

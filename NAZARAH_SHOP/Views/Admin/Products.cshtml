@@ -1,0 +1,96 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Manage Menu Items";
+    var categories = ViewBag.Categories as string[] ?? Constants.Categories;
+    var selectedCategory = ViewBag.SelectedCategory as string ?? "All";
+    var searchTerm = ViewBag.SearchTerm as string;
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="fw-bold text-light mb-0">Menu Items &amp; Stock</h1>
+    <a asp-controller="Admin" asp-action="CreateProduct" class="btn btn-gold">
+        <i class="bi bi-plus-circle me-1"></i>Add Menu Item
+    </a>
+</div>
+
+<div class="nzr-glass p-3 mb-4">
+    <form asp-controller="Admin" asp-action="Products" method="get" class="row g-2">
+        <div class="col-md-5">
+            <select name="category" class="form-select nzr-select">
+                <option value="All" selected="@(selectedCategory == "All")">All Categories</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c" selected="@(selectedCategory == c)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-5">
+            <input type="text" name="searchTerm" value="@searchTerm" class="form-control nzr-input" placeholder="Search item name..." />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-gold w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="nzr-glass p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table nzr-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Featured</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@p.ImageUrl" alt="@p.Name" class="rounded object-fit-cover" style="width:44px;height:44px;" />
+                                <div>
+                                    <div class="fw-semibold text-light">@p.Name</div>
+                                    <div class="small text-muted-cream">@p.ServingSize</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-gold">@p.Category</span></td>
+                        <td class="text-gold fw-semibold">@p.Price.ToPkr()</td>
+                        <td>@p.Stock</td>
+                        <td>
+                            @if (p.IsFeatured)
+                            {
+                                <span class="badge bg-warning text-dark">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted-cream small">No</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-controller="Admin" asp-action="EditProduct" asp-route-id="@p.Id" class="btn btn-sm btn-outline-gold">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-controller="Admin" asp-action="DeleteProduct" asp-route-id="@p.Id" method="post"
+                                      onsubmit="return confirm('Delete this menu item?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,60 @@
+@model Product
+
+<div class="nzr-card h-100 d-flex flex-column">
+    <div class="nzr-card-img-wrap">
+        <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80" : Model.ImageUrl)"
+             alt="@Model.Name" loading="lazy" />
+        <span class="position-absolute top-0 start-0 m-2 badge badge-gold">@Model.Category</span>
+        @if (Model.IsFeatured)
+        {
+            <span class="position-absolute top-0 end-0 m-2 badge bg-warning text-dark fw-bold">
+                <i class="bi bi-star-fill me-1"></i>Featured
+            </span>
+        }
+    </div>
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+            <h5 class="fw-bold text-light mb-0">@Model.Name</h5>
+            <span class="fw-bold text-gold text-nowrap">@Model.Price.ToPkr()</span>
+        </div>
+
+        <div class="small text-muted-cream mb-2">
+            <i class="bi bi-rulers me-1 text-gold"></i>@Model.ServingSize
+            <span class="mx-1">·</span>
+            @if (Model.Stock > 0)
+            {
+                <span class="text-success"><i class="bi bi-check2-circle me-1"></i>@Model.Stock left</span>
+            }
+            else
+            {
+                <span class="text-danger"><i class="bi bi-x-circle me-1"></i>Sold out</span>
+            }
+        </div>
+
+        <p class="small text-muted-cream flex-grow-1 mb-3">@Model.Description</p>
+
+        <div class="d-flex gap-2 mt-auto">
+            <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id"
+               class="btn btn-outline-gold btn-sm flex-grow-1">
+                Details
+            </a>
+
+            @if (Model.Stock > 0)
+            {
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="js-add-to-cart-form flex-grow-1">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-gold btn-sm w-100">
+                        <i class="bi bi-bag-plus me-1"></i>Add to Cart
+                    </button>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary btn-sm flex-grow-1" disabled>Sold Out</button>
+            }
+        </div>
+    </div>
+</div>
