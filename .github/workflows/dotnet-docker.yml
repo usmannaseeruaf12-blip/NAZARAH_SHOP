@@ -1,10 +1,14 @@
-name: Nazara TransLogix CI
+name: Nazara TransLogix CI/CD
 
 on:
   push:
     branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build-and-docker:
@@ -25,5 +29,18 @@ jobs:
       - name: Build project
         run: dotnet build NAZARAH_SHOP/NAZARAH_SHOP.csproj --configuration Release --no-restore
 
-      - name: Build Docker image
-        run: docker build -t nazarah-translogix:ci ./NAZARAH_SHOP
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE=ghcr.io/${{ github.repository_owner }}/nazarah-translogix:latest
+          docker build -t $IMAGE ./NAZARAH_SHOP
+          if [ "${{ github.event_name }}" = "push" ]; then
+            docker push $IMAGE
+          fi
