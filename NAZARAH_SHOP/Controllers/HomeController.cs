@@ -69,10 +69,11 @@ public class HomeController : Controller
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim();
+            var lowered = term.ToLower();
             query = query.Where(p =>
-                p.Name.Contains(term) ||
-                p.Description.Contains(term) ||
-                p.Category.Contains(term));
+                p.Name.ToLower().Contains(lowered) ||
+                p.Description.ToLower().Contains(lowered) ||
+                p.Category.ToLower().Contains(lowered));
         }
 
         query = sortBy switch
