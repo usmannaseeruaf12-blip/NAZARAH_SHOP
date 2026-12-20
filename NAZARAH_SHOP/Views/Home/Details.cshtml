@@ -60,7 +60,7 @@
                 <form asp-controller="Cart" asp-action="AddToCart" method="post" class="js-add-to-cart-form d-flex gap-3 align-items-center">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="productId" value="@Model.Id" />
-                    <div style="width: 115px;">
+                    <div class="nzr-qty-box">
                         <label class="form-label small text-gold mb-1">Quantity</label>
                         <input type="number" name="quantity" value="1" min="1" max="@Model.Stock"
                                class="form-control nzr-input text-center fw-bold" />
