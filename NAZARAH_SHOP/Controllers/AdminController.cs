@@ -52,7 +52,8 @@ public class AdminController : Controller
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim();
-            query = query.Where(p => p.Name.Contains(term) || p.Category.Contains(term));
+            var lowered = term.ToLower();
+            query = query.Where(p => p.Name.ToLower().Contains(lowered) || p.Category.ToLower().Contains(lowered));
         }
 
         ViewBag.Categories = Constants.Categories;
