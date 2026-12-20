@@ -13,27 +13,11 @@ var sqlServerConn = builder.Configuration.GetConnectionString("DefaultConnection
 var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection")
     ?? "Data Source=NazarahCafe.db";
 
-// Npgsql: keep DateTime.Now-style values working with timestamptz columns
-AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-
-// Railway provides DATABASE_URL (postgresql://user:pass@host:port/db) for Postgres
-static string NpgsqlFromUrl(string url)
-{
-    var uri = new Uri(url);
-    var info = uri.UserInfo.Split(':', 2);
-    return $"Host={uri.Host};Port={uri.Port};Database={uri.AbsolutePath.TrimStart('/')};" +
-           $"Username={Uri.UnescapeDataString(info[0])};Password={Uri.UnescapeDataString(info.Length > 1 ? info[1] : "")};" +
-           "SSL Mode=Prefer;Trust Server Certificate=true";
-}
-
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     if (string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
     {
-        var pg = builder.Configuration.GetConnectionString("PostgresConnection")
-                 ?? builder.Configuration["DATABASE_URL"]
-                 ?? throw new InvalidOperationException("Set DATABASE_URL or ConnectionStrings:PostgresConnection for the Postgres provider.");
-        options.UseNpgsql(pg.StartsWith("postgres", StringComparison.OrdinalIgnoreCase) ? NpgsqlFromUrl(pg) : pg);
+        options.UseNpgsql(BuildPostgresConnectionString(builder.Configuration));
     }
     else if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
     {
@@ -97,3 +81,23 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+static string BuildPostgresConnectionString(IConfiguration config)
+{
+    var url = config["DATABASE_URL"] ?? config.GetConnectionString("PostgresConnection")
+        ?? throw new InvalidOperationException("Set DATABASE_URL for the Postgres provider.");
+    if (!url.StartsWith("postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        return url;
+    }
+    var uri = new Uri(url);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    return new Npgsql.NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
+        Database = uri.AbsolutePath.TrimStart('/')
+    }.ConnectionString;
+}
