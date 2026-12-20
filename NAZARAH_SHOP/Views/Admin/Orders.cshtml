@@ -54,7 +54,7 @@
                             <form asp-controller="Admin" asp-action="UpdateOrderStatus" method="post" class="d-flex gap-1">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@o.Id" />
-                                <select name="newStatus" class="form-select form-select-sm nzr-select" style="width:155px;">
+                                <select name="newStatus" class="form-select form-select-sm nzr-select nzr-status-select">
                                     @foreach (var s in statuses)
                                     {
                                         <option value="@s" selected="@(o.OrderStatus == s)">@s</option>

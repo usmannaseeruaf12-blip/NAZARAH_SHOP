@@ -384,3 +384,187 @@ a {
         flex-shrink: 0;
     }
 }
+
+/* ===== Responsive refinements (mobile / tablet / desktop) ===== */
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+img, video {
+    max-width: 100%;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Fluid type */
+h1, .h1 { font-size: clamp(1.55rem, 1.1rem + 2.2vw, 2.4rem); line-height: 1.2; }
+h2, .h2 { font-size: clamp(1.3rem, 1rem + 1.5vw, 1.9rem); line-height: 1.25; }
+.display-4 { font-size: clamp(2rem, 1.2rem + 3.6vw, 3.5rem) !important; }
+.display-2 { font-size: clamp(2.6rem, 2rem + 3vw, 4.5rem) !important; }
+.display-3 { font-size: clamp(2.2rem, 1.8rem + 2.5vw, 3.5rem) !important; }
+
+main.container {
+    padding-top: clamp(1rem, 0.6rem + 1.5vw, 2rem) !important;
+    padding-bottom: clamp(1.5rem, 1rem + 2vw, 3rem) !important;
+}
+
+/* Fluid media boxes */
+.nzr-card-img-wrap { height: clamp(170px, 40vw, 230px); }
+.nzr-cart-img { width: clamp(60px, 18vw, 84px); height: clamp(60px, 18vw, 84px); flex-shrink: 0; }
+.nzr-line-total { min-width: 85px; text-align: right; white-space: nowrap; }
+.nzr-qty-box { width: 115px; flex-shrink: 0; }
+.nzr-status-select { width: 155px; max-width: 100%; }
+
+/* Hover lift only where hover really exists (avoids sticky hover on touch) */
+@media (hover: none) {
+    .nzr-card:hover { transform: none; box-shadow: none; }
+    .nzr-card:hover .nzr-card-img-wrap img { transform: none; }
+    .btn-gold:hover, .btn-gold:focus { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Touch-friendly targets */
+@media (pointer: coarse) {
+    .btn, .nzr-icon-btn, .navbar-toggler { min-height: 44px; }
+    .btn-sm { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+    .nzr-icon-btn { min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* Tablet and below (< 992px): collapsed navbar menu */
+@media (max-width: 991.98px) {
+    .nzr-navbar .navbar-collapse {
+        margin-top: 0.75rem;
+        padding: 0.75rem;
+        background: rgba(36, 24, 16, 0.96);
+        border: 1px solid var(--nzr-glass-border);
+        border-radius: 0.9rem;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+    }
+
+    .nzr-navbar .navbar-nav .nav-link { padding: 0.7rem 0.9rem !important; }
+
+    .nzr-navbar .navbar-collapse .d-flex.align-items-center {
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    .nzr-navbar .navbar-toggler:focus { box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.3); }
+
+    /* Notification dropdown becomes a full-width sheet under the navbar */
+    .nzr-notif-dropdown {
+        position: fixed !important;
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        top: 70px !important;
+        width: auto;
+        max-width: none;
+        transform: none !important;
+        max-height: 70vh;
+    }
+}
+
+/* Phones and small tablets (< 768px) */
+@media (max-width: 767.98px) {
+    .nzr-brand { font-size: 1rem; letter-spacing: 0.1em; }
+
+    .nzr-hero { border-radius: 1rem; }
+    .nzr-glass { border-radius: 0.85rem; }
+
+    /* Category chips: one swipeable row instead of a tall wrapped block */
+    .nzr-chip-row {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 0.25rem;
+        margin-right: -0.25rem;
+    }
+    .nzr-chip-row::-webkit-scrollbar { display: none; }
+    .nzr-chip-row .btn { white-space: nowrap; flex: 0 0 auto; }
+
+    /* Avoid iOS zoom on focus */
+    .form-control, .form-select, .nzr-input, .nzr-select { font-size: 16px; }
+
+    /* Cart rows: price + controls stay on one tidy line */
+    .nzr-line-total { min-width: 0; margin-left: auto; }
+
+    /* Toasts become a full-width banner under the navbar */
+    .nzr-toast-stack {
+        top: 70px;
+        right: 0.75rem;
+        left: 0.75rem;
+        width: auto;
+        max-width: none;
+    }
+
+    .nzr-footer { margin-top: 2.5rem; text-align: left; }
+    .nzr-footer .py-5 { padding-top: 2rem !important; padding-bottom: 2rem !important; }
+
+    /* Tables: tighter cells, scroll stays smooth */
+    .nzr-table th, .nzr-table td { padding: 0.55rem 0.6rem; font-size: 0.88rem; white-space: nowrap; }
+    .table-responsive { -webkit-overflow-scrolling: touch; border-radius: 0.75rem; }
+
+    /* Product details: quantity and button stack when narrow */
+    .js-add-to-cart-form { flex-wrap: wrap; }
+    .js-add-to-cart-form .flex-grow-1 { flex-basis: 100%; }
+    .nzr-qty-box { width: 100%; }
+
+    .nzr-status-select { width: 100%; min-width: 130px; }
+
+    /* Timeline labels */
+    .nzr-step-label { font-size: 0.9rem; }
+}
+
+/* Very small phones (< 400px) */
+@media (max-width: 399.98px) {
+    .container { padding-left: 0.85rem; padding-right: 0.85rem; }
+    .nzr-hero { padding: 1.6rem 1rem; }
+    .nzr-brand span:last-child { font-size: 0.95rem; }
+    .btn-lg { padding: 0.65rem 1rem; font-size: 1rem; }
+}
+
+/* Landscape phones: short viewport, keep navbar compact */
+@media (max-height: 480px) and (orientation: landscape) {
+    .nzr-navbar { padding: 0.35rem 0; }
+    .nzr-navbar .navbar-collapse { max-height: calc(100vh - 60px); }
+}
+
+/* Tablets (768px - 991px): two product columns, roomier hero */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .nzr-hero { padding: 2.75rem 2rem; }
+}
+
+/* Large desktops and TVs */
+@media (min-width: 1400px) {
+    .container { max-width: 1320px; }
+    .nzr-card-img-wrap { height: 240px; }
+}
+
+@media (min-width: 1920px) {
+    html { font-size: 17px; }
+    .container { max-width: 1480px; }
+}
+
+/* Print: order receipts */
+@media print {
+    .nzr-navbar, .nzr-footer, .nzr-toast-stack { display: none !important; }
+    html, body { background: #fff !important; color: #000 !important; }
+}
