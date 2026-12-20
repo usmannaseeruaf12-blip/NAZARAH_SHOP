@@ -15,7 +15,11 @@ var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection")
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+    if (string.Equals(provider, "Postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseNpgsql(BuildPostgresConnectionString(builder.Configuration));
+    }
+    else if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
     {
         options.UseSqlite(sqliteConn);
     }
@@ -77,3 +81,23 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
+
+static string BuildPostgresConnectionString(IConfiguration config)
+{
+    var url = config["DATABASE_URL"] ?? config.GetConnectionString("PostgresConnection")
+        ?? throw new InvalidOperationException("Set DATABASE_URL for the Postgres provider.");
+    if (!url.StartsWith("postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        return url;
+    }
+    var uri = new Uri(url);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    return new Npgsql.NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
+        Database = uri.AbsolutePath.TrimStart('/')
+    }.ConnectionString;
+}
