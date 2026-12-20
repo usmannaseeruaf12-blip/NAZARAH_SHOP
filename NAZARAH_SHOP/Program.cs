@@ -7,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 var provider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
-var sqlServerConn = builder.Configuration.GetConnectionString("SqlServerConnection")
+var sqlServerConn = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("SqlServerConnection")
     ?? "Server=localhost\\SQLEXPRESS01;Database=NazarahCafeDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true";
 var sqliteConn = builder.Configuration.GetConnectionString("SqliteConnection")
     ?? "Data Source=NazarahCafe.db";
